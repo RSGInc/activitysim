@@ -426,3 +426,20 @@ def telecommute_frequency_model(
             "4_days_week": 4,
         },
     )
+
+def bike_comfort_model(
+    name="bike_comfort",
+    edb_directory="output/estimation_data_bundle/{name}",
+    return_data=False,
+):
+    return simple_simulate_model(
+        name=name,
+        edb_directory=edb_directory,
+        return_data=return_data,
+        choices={
+            "StrongAndFearless": 1,
+            "EnthusedAndConfident": 2,
+            "InterestedButConcerned": 3,
+            "NoWayNoHow": 4
+        }
+    )
