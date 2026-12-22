@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=64cc4de3f052d77215f0" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=64cc4de3f052d77215f0" />
 
-    <script src="_static/documentation_options.js?v=81e17099"></script>
+    <script src="_static/documentation_options.js?v=aac38bfb"></script>
     <script src="_static/doctools.js?v=9bcbadda"></script>
     <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="1.5.2" />
-    <meta name="docbuild:last-update" content="Nov 20, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 22, 2026"/>
   
     
     <script src="_static/searchtools.js"></script>
@@ -350,6 +350,8 @@
 <li class="toctree-l2"><a class="reference internal" href="dev-guide/components/auto_ownership.html">Auto Ownership</a></li>
 <li class="toctree-l2"><a class="reference internal" href="dev-guide/components/vehicle_type_choice.html">Vehicle Type Choice</a></li>
 <li class="toctree-l2"><a class="reference internal" href="dev-guide/components/telecommute_frequency.html">Telecommute Frequency</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dev-guide/components/telework_arrangement.html">Telework Arrangement</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dev-guide/components/telework_duration.html">Telework Duration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="dev-guide/components/cdap.html">Coordinated Daily Activity Pattern</a></li>
 <li class="toctree-l2"><a class="reference internal" href="dev-guide/components/mandatory_tour_frequency.html">Mandatory Tour Frequency</a></li>
 <li class="toctree-l2"><a class="reference internal" href="dev-guide/components/school_escorting.html">School Escorting</a></li>
@@ -1022,7 +1024,7 @@ checkpoint_name is not required, and thus omitted.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="activitysim.core.mp_tasks.run_multiprocess">
-<span class="sig-prename descclassname"><span class="pre">activitysim.core.mp_tasks.</span></span><span class="sig-name descname"><span class="pre">run_multiprocess</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="dev-guide/_generated/activitysim.core.workflow.State.html#activitysim.core.workflow.State" title="activitysim.core.workflow.state.State"><span class="pre">State</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">injectables</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#activitysim.core.mp_tasks.run_multiprocess" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">activitysim.core.mp_tasks.</span></span><span class="sig-name descname"><span class="pre">run_multiprocess</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="dev-guide/_generated/activitysim.core.workflow.State.html#activitysim.core.workflow.State" title="activitysim.core.workflow.state.State"><span class="pre">State</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">injectables</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shared_data_buffers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">skip_final_checkpoint</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">force_resume</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#activitysim.core.mp_tasks.run_multiprocess" title="Link to this definition">#</a></dt>
 <dd><p>run the steps in run_list, possibly resuming after checkpoint specified by resume_after</p>
 <p>we never open the pipeline since that is all done within multi-processing steps -
 mp_apportion_pipeline, run_sub_simulations, mp_coalesce_pipelines -
@@ -1045,6 +1047,17 @@ and coalesce them afterwards</p>
 <dt><strong>run_list</strong><span class="classifier">dict</span></dt><dd><p>annotated run_list  (including prior run breadcrumbs if resuming)</p>
 </dd>
 <dt><strong>injectables</strong><span class="classifier">dict</span></dt><dd><p>dict of values to inject in sub-processes</p>
+</dd>
+<dt><strong>shared_data_buffers</strong><span class="classifier">dict, optional</span></dt><dd><p>Pre-allocated shared data buffers (skims, shadow pricing). If provided,
+allocation and skim loading are skipped (useful for calibration loops
+that call run_multiprocess repeatedly).</p>
+</dd>
+<dt><strong>skip_final_checkpoint</strong><span class="classifier">bool, default False</span></dt><dd><p>If True, skip writing the final checkpoint at the end of the run.
+Useful when the caller manages checkpoints externally.</p>
+</dd>
+<dt><strong>force_resume</strong><span class="classifier">bool, default False</span></dt><dd><p>If True, all subprocess steps resume from LAST_CHECKPOINT regardless
+of step_num. Use when the pipeline already has data that must be
+preserved (e.g. calibration sub-runs).</p>
 </dd>
 </dl>
 </dd>
@@ -3541,7 +3554,7 @@ a two-zone model (e.g. for destination pre-sampling).</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="activitysim.core.interaction_simulate.interaction_simulate">
-<span class="sig-prename descclassname"><span class="pre">activitysim.core.interaction_simulate.</span></span><span class="sig-name descname"><span class="pre">interaction_simulate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">choosers</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alternatives</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spec</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_alt_losers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">skims</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">locals_d</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sample_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trace_label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trace_choice_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">estimator</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">explicit_chunk_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">compute_settings</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ComputeSettings</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allow_zero_probs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zero_prob_choice_val</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#activitysim.core.interaction_simulate.interaction_simulate" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">activitysim.core.interaction_simulate.</span></span><span class="sig-name descname"><span class="pre">interaction_simulate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">choosers</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alternatives</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spec</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_alt_losers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">skims</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">locals_d</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sample_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trace_label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trace_choice_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">estimator</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">explicit_chunk_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">compute_settings</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ComputeSettings</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chunk_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allow_zero_probs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zero_prob_choice_val</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#activitysim.core.interaction_simulate.interaction_simulate" title="Link to this definition">#</a></dt>
 <dd><p>Run a simulation in the situation in which alternatives must
 be merged with choosers because there are interaction terms or
 because alternatives are being sampled.</p>
@@ -3577,6 +3590,9 @@ which does not sample alternatives.</p>
 when household tracing enabled. No tracing occurs if label is empty or None.</p>
 </dd>
 <dt><strong>trace_choice_name: str</strong></dt><dd><p>This is the column label to be used in trace file csv dump of choices</p>
+</dd>
+<dt><strong>chunk_size</strong><span class="classifier">int, optional</span></dt><dd><p>Adaptive memory budget; zero disables inner chunking. Defaults to the
+global setting when omitted.</p>
 </dd>
 <dt><strong>explicit_chunk_size</strong><span class="classifier">float, optional</span></dt><dd><p>If &gt; 0, specifies the chunk size to use when chunking the interaction
 simulation. If &lt; 1, specifies the fraction of the total number of choosers.</p>
@@ -5010,6 +5026,19 @@ as choosers, we can use cumulative pick_counts to identify boundaries of sets of
 </dl>
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="activitysim.core.chunk.release_explicit_chunk_memory">
+<span class="sig-prename descclassname"><span class="pre">activitysim.core.chunk.</span></span><span class="sig-name descname"><span class="pre">release_explicit_chunk_memory</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="dev-guide/_generated/activitysim.core.workflow.State.html#activitysim.core.workflow.State" title="activitysim.core.workflow.state.State"><span class="pre">State</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">explicit_chunk_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="headerlink" href="#activitysim.core.chunk.release_explicit_chunk_memory" title="Link to this definition">#</a></dt>
+<dd><p>Return freed allocator pages to the OS, but only under explicit chunking.</p>
+<p>Between chunks of a bounded pipeline, <code class="docutils literal notranslate"><span class="pre">mem.release_memory</span></code> keeps a
+long-lived worker’s resident set from ratcheting upward. It is not free,
+however: a full garbage collection plus an allocator trim on a large heap
+can take a noticeable fraction of a second. When explicit chunking is not
+configured there is usually only one chunk, so skip the call entirely
+rather than pay that cost for no benefit.</p>
+<p>Returns True only if the platform allocator reported releasing memory.</p>
+</dd></dl>
+
 </section>
 </section>
 <section id="utilities">
@@ -5369,6 +5398,26 @@ helpful in expression files that compute counts (e.g. num_work_tours)</p>
 <dt class="sig sig-object py" id="activitysim.core.mem.consolidate_logs">
 <span class="sig-prename descclassname"><span class="pre">activitysim.core.mem.</span></span><span class="sig-name descname"><span class="pre">consolidate_logs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="dev-guide/_generated/activitysim.core.workflow.State.html#activitysim.core.workflow.State" title="activitysim.core.workflow.state.State"><span class="pre">State</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#activitysim.core.mem.consolidate_logs" title="Link to this definition">#</a></dt>
 <dd><p>Consolidate and aggregate subprocess mem logs</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="activitysim.core.mem.release_memory">
+<span class="sig-prename descclassname"><span class="pre">activitysim.core.mem.</span></span><span class="sig-name descname"><span class="pre">release_memory</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#activitysim.core.mem.release_memory" title="Link to this definition">#</a></dt>
+<dd><p>Return unused allocator pages to the operating system when possible.</p>
+<p>Garbage collection destroys unreachable Python objects, but native arrays
+created by pandas, NumPy, and compiled model evaluators can leave free pages
+in the process allocator. Long, segmented model steps may therefore retain
+a high resident set even after each segment’s temporary frames are gone.</p>
+<p>The allocator-pressure calls below are advisory and platform specific. A
+failed or unavailable call is harmless: collection has still occurred and
+the model continues normally.</p>
+<p>Windows gets garbage collection only. Its heap already returns large blocks
+such as NumPy arrays to the OS when they are freed, so there is little for
+an allocator call to do. <code class="docutils literal notranslate"><span class="pre">SetProcessWorkingSetSize</span></code> is not an equivalent:
+it only moves pages out of the working set without reducing commit charge,
+and touching them again faults them back in, including shared skim pages.
+Full-scale runs measured that as 0.6-0.8 s per call for no reduction in
+peak commit, while also making RSS-based memory logs overstate savings.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -5877,6 +5926,7 @@ if no output_tables list is specified, then all checkpointed tables will be writ
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#activitysim.core.chunk.adaptive_chunked_choosers_and_alts"><code class="docutils literal notranslate"><span class="pre">adaptive_chunked_choosers_and_alts()</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#activitysim.core.chunk.chunk_log"><code class="docutils literal notranslate"><span class="pre">chunk_log()</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#activitysim.core.chunk.overhead_for_chunk_method"><code class="docutils literal notranslate"><span class="pre">overhead_for_chunk_method()</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#activitysim.core.chunk.release_explicit_chunk_memory"><code class="docutils literal notranslate"><span class="pre">release_explicit_chunk_memory()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -5918,6 +5968,7 @@ if no output_tables list is specified, then all checkpointed tables will be writ
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#mem">Mem</a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id20">API</a><ul class="nav section-nav flex-column">
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#activitysim.core.mem.consolidate_logs"><code class="docutils literal notranslate"><span class="pre">consolidate_logs()</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#activitysim.core.mem.release_memory"><code class="docutils literal notranslate"><span class="pre">release_memory()</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#activitysim.core.mem.shared_memory_size"><code class="docutils literal notranslate"><span class="pre">shared_memory_size()</span></code></a></li>
 </ul>
 </li>
@@ -5972,7 +6023,7 @@ if no output_tables list is specified, then all checkpointed tables will be writ
       
         <div class="footer-item"><!-- This will display the version of the docs -->
 <p class="last-updated">
-ActivitySim 1.5.2.dev45+g4916024bd, documentation last updated Nov 20, 2026.<br/>
+ActivitySim 1.5.2.dev105+g7a1b2a475, documentation last updated Dec 22, 2026.<br/>
 </p></div>
       
         <div class="footer-item">
